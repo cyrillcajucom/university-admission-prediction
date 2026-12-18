@@ -1,0 +1,5 @@
+<div class="charts">
+  {% for name, title, text in figures %}
+  <figure><figcaption><b>{{ title }}</b>{{ text }}</figcaption>{% if inline %}<img src="{{ chart(name, true) }}" alt="{{ title }}">{% else %}<a href="{{ chart(name) }}" target="_blank"><img src="{{ chart(name) }}" alt="{{ title }}"></a>{% endif %}</figure>
+  {% endfor %}
+</div>

@@ -1,0 +1,15 @@
+<section>
+  <h2>Side by side</h2>
+  <table>
+    <tr><th>Measure</th>{% for n in names %}<th class="num">{{ n }}</th>{% endfor %}<th>Better</th></tr>
+    {% for r in table %}<tr><td>{{ r.label }}</td>{% for v in r["values"] %}<td class="num">{{ v }}</td>{% endfor %}<td>{{ r.winner }}</td></tr>{% endfor %}
+  </table>
+  <p>The main model is <b>{{ m.best }}</b>. It was chosen by cross-validated accuracy on the training students, before looking at the test set.</p>
+  <p class="soft">The test set has {{ m.data.parts.test.rows }} students, so one student is worth {{ (1 / m.data.parts.test.rows)|pct }} of accuracy. Small gaps between the models can be luck.</p>
+</section>
+{% set figures = [
+  ("accuracy", "Accuracy", "Both models on every part of the data."),
+  ("precision_recall_f1", "Precision, recall and F1", "Scores on the test set."),
+  ("roc", "ROC curves", "Further above the dashed line is better."),
+  ("importance", "Feature importance", "What each model relies on. The two scales are different, so compare the order.")] %}
+{% include "_figures.html" %}

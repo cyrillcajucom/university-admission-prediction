@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hero">
+  <h1>Check a student's chance of getting into graduate school</h1>
+  <p>Two machine learning models, Logistic Regression and Random Forest, read seven facts about a student and predict Admitted or Not admitted.</p>
+  <p><a class="button light" href="/predict">Check a student</a></p>
+</div>
+
+{% if m %}{% set best = m.models[m.best] %}
+<div class="tiles">
+  <div class="tile"><b>{{ m.data.rows }}</b><span>students in the dataset</span></div>
+  <div class="tile"><b>{{ best.test.accuracy|pct }}</b><span>test accuracy, {{ m.best }}</span></div>
+  <div class="tile"><b>{{ "%.3f"|format(best.test.f1) }}</b><span>test F1-score</span></div>
+  <div class="tile"><b>{{ "%.3f"|format(best.test.auc) }}</b><span>test ROC-AUC</span></div>
+</div>
+{% endif %}
+
+<div class="cards">
+  <section><h2>1. Choose the data</h2><p>Use the 500-student dataset or upload your own CSV file.</p><a class="button" href="/upload">Open upload</a></section>
+  <section><h2>2. Explore it</h2><p>See how scores, grades and research relate to admission.</p><a class="button" href="/eda">Open EDA</a></section>
+  <section><h2>3. Train the models</h2><p>Pick the test and validation sizes, then train both models.</p><a class="button" href="/train">Open training</a></section>
+  <section><h2>4. Compare them</h2><p>See which model did better on students it had never seen.</p><a class="button" href="/compare">Open compare</a></section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Admission model report{% endblock %}
+{% block body %}
+<h1>Admission model report</h1>
+<p class="soft">Trained {{ m.trained_at }} on {{ m.dataset }}: {{ m.data.rows }} students, {{ m.data.admitted }} of them admitted. {{ m.data.parts.train.rows }} students for training, {{ m.data.parts.val.rows }} for validation, {{ m.data.parts.test.rows }} for testing.</p>
+{% if not inline %}<p class="noprint"><a class="button" href="/report?download=1">Download report</a> <button class="plain" onclick="print()">Print</button></p>{% endif %}
+{% if not outdated %}<h2>The data</h2>
+{% include "_eda.html" %}{% endif %}
+<h2>Scores for each model</h2>
+{% include "_scores.html" %}
+<h2>Comparison</h2>
+{% include "_compare.html" %}
+{% endblock %}

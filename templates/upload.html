@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block body %}
+<h1>Upload a dataset</h1>
+{% if error %}<p class="note bad" role="alert">{{ error }}</p>{% endif %}
+{% if done %}<p class="note good">File uploaded: {{ facts.rows }} students, {{ facts.admitted }} of them admitted. <a href="/eda">See the charts</a> or <a href="/train">train the models on it</a>.</p>{% endif %}
+<section>
+  <h2>Use your own file</h2>
+  <p>{% if facts.uploaded %}The site is using your uploaded file.{% else %}The site is using the Graduate Admission dataset that comes with this project.{% endif %}
+     A new file needs the columns in the table below. Extra columns are ignored.</p>
+  <form method="post" action="/upload" enctype="multipart/form-data">
+    <label for="file">CSV file, one student per row</label>
+    <input type="file" id="file" name="file" accept=".csv" required>
+    <button>Upload and check</button>
+  </form>
+  {% if facts.uploaded %}<form action="/upload/reset" method="post" style="margin-top:14px"><button class="plain">Go back to the original dataset</button></form>{% endif %}
+</section>
+<section>
+  <h2>First 8 of {{ facts.rows }} students</h2>
+  <p>{{ facts.missing }} missing values. Admit_Class is 1 when Chance of Admit is 0.7 or higher.</p>
+  <table>
+    <tr>{% for c in preview.columns %}<th class="num">{{ c }}</th>{% endfor %}</tr>
+    {% for row in preview.to_numpy() %}<tr>{% for v in row %}<td class="num">{{ "%g"|format(v) }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+</section>
+<section>
+  <h2>Columns and allowed values</h2>
+  <table>
+    <tr><th>Column</th><th class="num">Lowest</th><th class="num">Highest</th></tr>
+    {% for f, (low, high, step) in fields.items() %}<tr><td>{{ f }}</td><td class="num">{{ low }}</td><td class="num">{{ high }}</td></tr>{% endfor %}
+    <tr><td>Chance of Admit</td><td class="num">0</td><td class="num">1</td></tr>
+  </table>
+</section>
+{% endblock %}

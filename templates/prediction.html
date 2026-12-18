@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Prediction{% endblock %}
+{% macro word(a) %}{{ "Admitted" if a else "Not admitted" }}{% endmacro %}
+{% block body %}
+<section>
+  <h1 class="{{ 'low' if main.admitted else 'high' }}">{{ word(main.admitted) }}</h1>
+  <p class="score">{{ main.confidence|prob }}</p>
+  <div class="meter{{ '' if main.admitted else ' no' }}"><i style="width:{{ "%.1f"|format(100 * main.confidence) }}%"></i></div>
+  <p>This is how sure {{ chosen }} is about its answer, "{{ word(main.admitted) }}". The probability of being admitted is <b>{{ main.prob|prob }}</b>.</p>
+  {% if actual is not none %}{% set really = actual >= cutoff %}<p class="note {{ 'good' if really == main.admitted else 'bad' }}">In the dataset this student has a Chance of Admit of {{ actual }}, so the real class is <b>{{ word(really) }}</b>. The prediction was {{ "right" if really == main.admitted else "wrong" }}.</p>{% endif %}
+  {% if unusual %}<p class="note bad">{% for f in unusual %}{{ f }} {{ "%g"|format(row[f]) }} is outside the range the models learned from ({{ "%g"|format(seen[f][0]) }} to {{ "%g"|format(seen[f][1]) }}). {% endfor %}Treat this answer with care.</p>{% endif %}
+
+  <h2>Top 3 factors</h2>
+  <table>
+    <tr><th>Factor</th><th class="num">This student</th><th class="num">Typical admitted</th><th class="num">Typical not admitted</th><th>Pushes toward</th><th class="num">Share of all pushes</th></tr>
+    {% for r in factors %}
+    <tr><td>{{ r.feature }}</td><td class="num">{{ "%g"|format(r.value) }}</td><td class="num">{{ "%g"|format(r.typical[1]) }}</td><td class="num">{{ "%g"|format(r.typical[0]) }}</td><td class="{{ 'low' if r.push > 0 else 'high' }}">{{ word(r.push > 0) }}</td><td class="num">{{ r.share|pct }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Both models</h2>
+  <table>
+    <tr><th>Model</th><th>Result</th><th class="num">Confidence</th><th class="num">Probability of admission</th></tr>
+    {% for name, a in answers.items() %}<tr><td>{{ name }}{% if name == chosen %} (chosen){% endif %}</td><td class="{{ 'low' if a.admitted else 'high' }}">{{ word(a.admitted) }}</td><td class="num">{{ a.confidence|prob }}</td><td class="num">{{ a.prob|prob }}</td></tr>{% endfor %}
+  </table>
+  <p>{{ "Both models agree." if agree else "The models disagree, so this is a borderline student." }}</p>
+  <p class="noprint"><a class="button" href="/predict">Check another student</a> <button class="plain" onclick="print()">Print</button></p>
+</section>
+{% endblock %}

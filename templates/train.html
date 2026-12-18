@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Train{% endblock %}
+{% block body %}
+<h1>Train the models</h1>
+{% if error %}<p class="note bad" role="alert">{{ error }}</p>{% endif %}
+<div class="cards two">
+  <section><h2>Logistic Regression</h2>
+    <table><tr><th>C (higher fits the data more closely)</th><td>1.0</td></tr><tr><th>Most solver steps</th><td>1000</td></tr><tr><th>Random seed</th><td>42</td></tr></table></section>
+  <section><h2>Random Forest</h2>
+    <table><tr><th>Trees</th><td>100</td></tr><tr><th>Maximum depth</th><td>5</td></tr><tr><th>Fewest students needed to split</th><td>10</td></tr><tr><th>Random seed</th><td>42</td></tr></table></section>
+</div>
+<section>
+  <h2>Split the students</h2>
+  <p>The models learn from the training students. The validation students are a first check. The test students are scored once at the end.</p>
+  <form method="post">
+    <div class="form-row">
+      <div><label for="test">Test size</label><select id="test" name="test">{% for s in test_sizes %}<option value="{{ s }}"{% if s == 20 %} selected{% endif %}>{{ s }}%</option>{% endfor %}</select></div>
+      <div><label for="val">Validation size</label><select id="val" name="val">{% for s in val_sizes %}<option value="{{ s }}"{% if s == 15 %} selected{% endif %}>{{ s }}%</option>{% endfor %}</select></div>
+    </div>
+    <p id="sizes" aria-live="polite"></p>
+    <button id="start">{{ "Train again" if trained else "Start training" }}</button>
+  </form>
+  <div id="progress" hidden>
+    <p id="message" aria-live="polite">Starting</p>
+    <progress id="bar" max="100" value="0" aria-label="Training progress"></progress>
+  </div>
+  <p id="done" class="note good" hidden>Training finished. <a href="/results">See the results</a></p>
+  <p id="error" class="note bad" role="alert" hidden></p>
+  {% if m %}<p class="soft" id="last">Last trained {{ m.trained_at }} on {{ m.dataset }}, with {{ m.data.parts.train.rows }} training, {{ m.data.parts.val.rows }} validation and {{ m.data.parts.test.rows }} test students.</p>{% endif %}
+</section>
+<script>
+  const $ = id => document.getElementById(id), total = {{ total }};
+  function sizes() {
+    const test = Math.round(total * $("test").value / 100), val = Math.round(total * $("val").value / 100);
+    $("sizes").textContent = `${total} students: ${total - test - val} training, ${val} validation, ${test} test.`;
+  }
+  $("test").onchange = $("val").onchange = sizes;
+  sizes();
+  let wasRunning = false;
+  async function check() {
+    const s = await (await fetch("/train/status")).json();
+    $("progress").hidden = !s.running;
+    $("start").disabled = s.running;
+    $("message").textContent = s.message + " (" + s.percent + "%)";
+    $("bar").value = s.percent;
+    $("error").hidden = !s.error;
+    $("error").textContent = s.error && "Training failed. " + s.error;
+    if (wasRunning && !s.running && !s.error) { $("done").hidden = false; if ($("last")) $("last").hidden = true; }
+    wasRunning = s.running;
+    if (s.running) setTimeout(check, 700);
+  }
+  check();
+</script>
+{% endblock %}

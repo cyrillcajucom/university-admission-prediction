@@ -1,0 +1,16 @@
+{% for n in names %}{% set s = m.models[n] %}
+<section>
+  <h2>{{ n }}{% if n == m.best %} (main model){% endif %}</h2>
+  <table>
+    <tr><th>Measure</th>{% for p, label in parts.items() %}<th class="num">{{ label }} ({{ m.data.parts[p].rows }})</th>{% endfor %}</tr>
+    {% for label, key in measures %}<tr><td>{{ label }}</td>{% for p in parts %}<td class="num">{{ "%.3f"|format(s[p][key]) }}</td>{% endfor %}</tr>{% endfor %}
+    {% for label, key in [("Admitted, predicted correctly", "tp"), ("Not admitted, predicted correctly", "tn"), ("Wrongly predicted as admitted", "fp"), ("Wrongly predicted as not admitted", "fn")] %}<tr><td>{{ label }}</td>{% for p in parts %}<td class="num">{{ s[p][key] }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+  <p>5-fold cross-validation on the training students: accuracy <b>{{ "%.3f"|format(s.cv.accuracy.mean) }} ± {{ "%.3f"|format(s.cv.accuracy.std) }}</b>, ROC-AUC <b>{{ "%.3f"|format(s.cv.auc.mean) }} ± {{ "%.3f"|format(s.cv.auc.std) }}</b>.</p>
+</section>
+{% endfor %}
+{% set figures = [
+  ("confusion", "Confusion matrices", "Squares on the diagonal are correct answers."),
+  ("loss_curve", "Training and validation loss", "Lower is better. A wide gap between the lines is a sign of overfitting."),
+  ("learning_curve", "Learning curves", "How accuracy changes as the model sees more students. The gray band is the spread across folds.")] %}
+{% include "_figures.html" %}

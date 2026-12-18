@@ -1,0 +1,21 @@
+<div class="tiles wide">
+  <div class="tile"><b>{{ facts.rows }}</b><span>students</span></div>
+  <div class="tile"><b>{{ (facts.admitted / facts.rows)|pct }}</b><span>admitted (chance 0.7 or higher)</span></div>
+  <div class="tile"><b>{{ facts.research|pct }}</b><span>have research experience</span></div>
+  <div class="tile"><b>{{ "%.1f"|format(facts.gre) }}</b><span>average GRE score</span></div>
+  <div class="tile"><b>{{ "%.1f"|format(facts.toefl) }}</b><span>average TOEFL score</span></div>
+  <div class="tile"><b>{{ "%.2f"|format(facts.cgpa) }}</b><span>average CGPA, out of 10</span></div>
+</div>
+{% set figures = [
+  ("eda_target", "Admitted and not admitted", "The number of students in each class."),
+  ("eda_chance", "Where the cutoff falls", "Students near the 0.7 line are the hardest to place."),
+  ("eda_gre", "GRE score", "How scores are spread in each class."),
+  ("eda_toefl", "TOEFL score", "How scores are spread in each class."),
+  ("eda_cgpa", "CGPA", "How grades are spread in each class."),
+  ("eda_corr_target", "Link with admission", "Longer bars mean a stronger link with being admitted."),
+  ("eda_heatmap", "Features that move together", "1 means two columns rise together perfectly."),
+  ("eda_boxplots", "Admitted against not admitted", "Each box holds the middle half of the students. The line is the median."),
+  ("eda_research", "Research experience", "Share admitted with and without research."),
+  ("eda_rating", "University rating", "Share admitted at each rating."),
+  ("eda_scatter", "Two scores at a time", "Each dot is one student.")] %}
+{% include "_figures.html" %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Predict{% endblock %}
+{% macro model_list(id) %}<div><label for="{{ id }}">Model</label><select id="{{ id }}" name="model">{% for n in names %}<option{% if n == model %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>{% endmacro %}
+{% block body %}
+<h1>Predict admission</h1>
+<section>
+  <h2>Check one student</h2>
+  {% if error %}<p class="note bad" role="alert">{{ error }}</p>{% endif %}
+  <p>Load an example to fill the form. These are real students from the test set, so the models never trained on them.</p>
+  <p class="samples">{% for a in admitted %}<a class="chip {{ 'good' if a else 'bad' }}"{% if sample == loop.index %} aria-current="true"{% endif %} href="/predict?sample={{ loop.index }}">{{ "Admitted" if a else "Not admitted" }} {{ loop.index if a else loop.index - 3 }}</a>{% endfor %}</p>
+  <form action="/predict" method="post">
+    {% if sample %}<input type="hidden" name="sample" value="{{ sample }}">{% endif %}
+    <div class="grid">
+      {% for f, (low, high, step) in fields.items() %}
+      {% if f == "Research" %}
+      <div><label for="{{ f }}">Research experience</label><select id="{{ f }}" name="{{ f }}" required><option value="">Choose</option>{% for v, label in [("1", "Yes"), ("0", "No")] %}<option value="{{ v }}"{% if values.get(f) == v %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      {% else %}
+      <div><label for="{{ f }}">{{ {"SOP": "Statement of purpose (SOP)", "LOR": "Recommendation letters (LOR)"}.get(f, f) }}</label><input type="number" min="{{ low }}" max="{{ high }}" step="{{ step }}" id="{{ f }}" name="{{ f }}" value="{{ values.get(f, '') }}" required><p class="hint">{{ low }} to {{ high }}</p></div>
+      {% endif %}
+      {% endfor %}
+      {{ model_list("model1") }}
+    </div>
+    <button>Predict</button> <a class="button plain" href="/predict">Clear</a>
+  </form>
+</section>
+
+<section>
+  <h2>Check many students</h2>
+  {% if batch_error %}<p class="note bad" role="alert">{{ batch_error }}</p>{% endif %}
+  <p>Upload a CSV file with these columns: {{ fields|join(", ") }}. Rows with missing or impossible values are skipped and listed.</p>
+  <form action="/batch" method="post" enctype="multipart/form-data">
+    <div class="form-row">
+      <div><label for="file">CSV file, one student per row</label><input type="file" id="file" name="file" accept=".csv" required></div>
+      {{ model_list("model2") }}
+    </div>
+    <button>Check file</button>
+  </form>
+</section>
+{% endblock %}

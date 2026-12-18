@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Batch results{% endblock %}
+{% block body %}
+<h1>{{ admitted }} of {{ scored }} students predicted as admitted</h1>
+<div class="tiles">
+  <div class="tile"><b>{{ scored }}</b><span>students scored by {{ model }}</span></div>
+  <div class="tile"><b>{{ top|prob }}</b><span>highest confidence</span></div>
+  <div class="tile"><b>{{ average|pct }}</b><span>average confidence</span></div>
+  <div class="tile"><b>{{ skipped|length }}</b><span>rows skipped</span></div>
+</div>
+{% if skipped %}<section>
+  <h2>Skipped rows</h2>
+  <table><tr><th>CSV row</th><th>Problem</th></tr>{% for r in skipped[:20] %}<tr><td>{{ r.row }}</td><td>{{ r.note }}</td></tr>{% endfor %}</table>
+  {% if skipped|length > 20 %}<p>Showing the first 20. The download lists them all.</p>{% endif %}
+</section>{% endif %}
+<section>
+  {% if right %}<p class="note good">This file has the real Chance of Admit. {{ model }} was right for {{ right[0] }} of {{ right[1] }} students ({{ (right[0] / right[1])|pct }}).</p>{% endif %}
+  <p>Most likely to be admitted first{% if total > 100 %}, showing the top 100{% endif %}.</p>
+  <p class="noprint"><a class="button" download="admission-results.csv" href="data:text/csv;charset=utf-8,{{ csv|urlencode }}">Download all results</a> <a href="/predict">Check another file</a></p>
+  <table>
+    <tr><th>CSV row</th><th>Result</th><th class="num">Confidence</th><th class="num">Probability of admission</th>{% if right %}<th class="num">Real chance</th>{% endif %}</tr>
+    {% for r in rows if r.result != "Skipped" %}
+    <tr><td>{{ r.row }}</td><td class="{{ 'low' if r.result == 'Admitted' else 'high' }}">{{ r.result }}</td><td class="num">{{ r.confidence|prob }}</td><td class="num">{{ r.admit_probability|prob }}</td>{% if right %}<td class="num">{{ "%g"|format(r.real_chance) if r.real_chance == r.real_chance else "" }}</td>{% endif %}</tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

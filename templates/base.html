@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}University Admission Predictor{% endblock %}</title>
+  {% if inline %}<style>{{ css|safe }}</style>{% else %}<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">{% endif %}
+</head>
+<body>
+{% if not inline %}
+<header>
+  <a class="brand" href="/">University Admission Predictor</a>
+  <nav>
+    {% for path, label in [("/upload", "Upload"), ("/eda", "EDA"), ("/train", "Train"), ("/results", "Results"), ("/compare", "Compare"), ("/report", "Report"), ("/predict", "Predict")] %}
+    <a href="{{ path }}"{% if request.path.startswith(path) %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+{% endif %}
+<main>
+{% if outdated %}<p class="note bad">The dataset changed after these models were trained. {% if not inline %}<a href="/train">Train again</a> to use the new data.{% endif %}</p>{% endif %}
+{% block body %}{% endblock %}
+</main>
+<footer>University Admission Prediction Using Machine Learning. Logistic Regression and Random Forest. Task AI-ML-057.</footer>
+</body>
+</html>
